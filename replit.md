@@ -25,3 +25,37 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+### Xenon Messenger (`artifacts/xenon-messenger`)
+- **Type**: react-vite
+- **Preview Path**: `/`
+- Privacy-first encrypted messaging platform inspired by BBM
+- Dark obsidian theme with cyan/teal accents
+
+### API Server (`artifacts/api-server`)
+- **Preview Path**: `/api`
+- REST API for Xenon Messenger
+
+## Features
+- Chat list with real-time stats overview
+- Chat view with message bubbles and encryption indicators
+- Identity manager (XEN-XXXX-XXXX format)
+- Contacts management
+- Settings with theme switcher
+- Ghost Mode, Burn Mode, Vault Mode support
+
+## Database Schema
+- `identities` — Xenon IDs and user identity profiles
+- `contacts` — Contact book entries with XID lookups
+- `conversations` — Direct and group conversations
+- `conversation_participants` — Conversation membership
+- `messages` — All message content
+
+## API Routes
+- `/api/identities` — CRUD + activate
+- `/api/contacts` — CRUD
+- `/api/conversations` — CRUD + archive
+- `/api/conversations/:id/messages` — CRUD
+- `/api/stats/overview` — Aggregated stats

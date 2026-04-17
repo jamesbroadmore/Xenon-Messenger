@@ -3,13 +3,21 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Xenon Messenger API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: identities
+    description: Xenon identity management
+  - name: conversations
+    description: Conversation management
+  - name: messages
+    description: Message management
+  - name: contacts
+    description: Contact management
 paths:
   /healthz:
     get:
@@ -24,6 +32,306 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /identities:
+    get:
+      operationId: listIdentities
+      tags: [identities]
+      summary: List all identities
+      responses:
+        "200":
+          description: List of identities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Identity"
+    post:
+      operationId: createIdentity
+      tags: [identities]
+      summary: Create a new identity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateIdentityBody"
+      responses:
+        "201":
+          description: Created identity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Identity"
+
+  /identities/{id}:
+    get:
+      operationId: getIdentity
+      tags: [identities]
+      summary: Get identity by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Identity details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Identity"
+    delete:
+      operationId: deleteIdentity
+      tags: [identities]
+      summary: Delete an identity
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /identities/{id}/activate:
+    post:
+      operationId: activateIdentity
+      tags: [identities]
+      summary: Set identity as active
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Activated identity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Identity"
+
+  /contacts:
+    get:
+      operationId: listContacts
+      tags: [contacts]
+      summary: List all contacts
+      responses:
+        "200":
+          description: List of contacts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Contact"
+    post:
+      operationId: createContact
+      tags: [contacts]
+      summary: Add a new contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateContactBody"
+      responses:
+        "201":
+          description: Created contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+
+  /contacts/{id}:
+    delete:
+      operationId: deleteContact
+      tags: [contacts]
+      summary: Remove a contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /conversations:
+    get:
+      operationId: listConversations
+      tags: [conversations]
+      summary: List conversations for active identity
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+    post:
+      operationId: createConversation
+      tags: [conversations]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConversationBody"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  /conversations/{id}:
+    get:
+      operationId: getConversation
+      tags: [conversations]
+      summary: Get conversation details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Conversation details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+    delete:
+      operationId: deleteConversation
+      tags: [conversations]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /conversations/{id}/archive:
+    post:
+      operationId: archiveConversation
+      tags: [conversations]
+      summary: Archive a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Archived conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  /conversations/{id}/messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: Get messages for a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: before
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageBody"
+      responses:
+        "201":
+          description: Sent message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /conversations/{id}/messages/{messageId}:
+    delete:
+      operationId: deleteMessage
+      tags: [messages]
+      summary: Delete a message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /stats/overview:
+    get:
+      operationId: getStats
+      tags: [conversations]
+      summary: Get messaging stats overview
+      responses:
+        "200":
+          description: Stats overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsOverview"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +342,213 @@ components:
       required:
         - status
 
+    Identity:
+      type: object
+      properties:
+        id:
+          type: string
+        xid:
+          type: string
+          description: "Xenon ID in format XEN-XXXX-XXXX"
+        displayName:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        ghostMode:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - xid
+        - displayName
+        - isActive
+        - ghostMode
+        - createdAt
+
+    CreateIdentityBody:
+      type: object
+      properties:
+        displayName:
+          type: string
+        ghostMode:
+          type: boolean
+          default: false
+      required:
+        - displayName
+
+    Contact:
+      type: object
+      properties:
+        id:
+          type: string
+        xid:
+          type: string
+        displayName:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+        isOnline:
+          type: boolean
+        lastSeen:
+          type: string
+          nullable: true
+        addedAt:
+          type: string
+      required:
+        - id
+        - xid
+        - displayName
+        - isOnline
+        - addedAt
+
+    CreateContactBody:
+      type: object
+      properties:
+        xid:
+          type: string
+        displayName:
+          type: string
+      required:
+        - xid
+        - displayName
+
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [direct, group]
+        name:
+          type: string
+          nullable: true
+        participants:
+          type: array
+          items:
+            $ref: "#/components/schemas/Contact"
+        lastMessage:
+          $ref: "#/components/schemas/Message"
+          nullable: true
+        unreadCount:
+          type: integer
+        isArchived:
+          type: boolean
+        isMuted:
+          type: boolean
+        burnMode:
+          type: boolean
+        burnAfterSeconds:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - type
+        - participants
+        - unreadCount
+        - isArchived
+        - isMuted
+        - burnMode
+        - createdAt
+        - updatedAt
+
+    CreateConversationBody:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [direct, group]
+        participantIds:
+          type: array
+          items:
+            type: string
+        name:
+          type: string
+          nullable: true
+        burnMode:
+          type: boolean
+          default: false
+        burnAfterSeconds:
+          type: integer
+          nullable: true
+      required:
+        - type
+        - participantIds
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+        conversationId:
+          type: string
+        senderId:
+          type: string
+        senderXid:
+          type: string
+        content:
+          type: string
+        type:
+          type: string
+          enum: [text, image, file, audio, system]
+        status:
+          type: string
+          enum: [sending, sent, delivered, read]
+        isMine:
+          type: boolean
+        expiresAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - id
+        - conversationId
+        - senderId
+        - senderXid
+        - content
+        - type
+        - status
+        - isMine
+        - createdAt
+
+    SendMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+        type:
+          type: string
+          enum: [text, image, file, audio]
+          default: text
+      required:
+        - content
+
+    StatsOverview:
+      type: object
+      properties:
+        totalConversations:
+          type: integer
+        totalMessages:
+          type: integer
+        totalContacts:
+          type: integer
+        unreadMessages:
+          type: integer
+        identityCount:
+          type: integer
+      required:
+        - totalConversations
+        - totalMessages
+        - totalContacts
+        - unreadMessages
+        - identityCount
